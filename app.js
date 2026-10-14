@@ -111,11 +111,12 @@
     });
   }
 
-  /* ── Sigil pointer parallax (fine pointers only, transform-only) ── */
+  /* ── Sigil pointer parallax + the watcher (fine pointers only) ── */
   function initSigil() {
     if (!finePointer.matches || reduceMotion.matches) return;
     var zone = document.getElementById("threshold");
     var sigil = document.querySelector(".sigil");
+    var gaze = document.querySelector(".sigil-gaze");
     if (!zone || !sigil) return;
     var queued = false;
     zone.addEventListener("pointermove", function (e) {
@@ -127,12 +128,39 @@
         var y = (e.clientY - r.top) / r.height - 0.5;
         sigil.style.setProperty("--px", (x * 18).toFixed(1) + "px");
         sigil.style.setProperty("--py", (y * 18).toFixed(1) + "px");
+        if (gaze) {
+          gaze.style.setProperty("--gx", (x * 7).toFixed(1) + "px");
+          gaze.style.setProperty("--gy", (y * 7).toFixed(1) + "px");
+        }
         queued = false;
       });
     }, { passive: true });
     zone.addEventListener("pointerleave", function () {
       sigil.style.setProperty("--px", "0px");
       sigil.style.setProperty("--py", "0px");
+      if (gaze) {
+        gaze.style.setProperty("--gx", "0px");
+        gaze.style.setProperty("--gy", "0px");
+      }
+    });
+  }
+
+  /* ── Omens: the sigil flares once as chosen sections arrive ── */
+  function initOmens() {
+    if (reduceMotion.matches || !("IntersectionObserver" in window)) return;
+    var sigil = document.querySelector(".sigil");
+    if (!sigil) return;
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        sigil.classList.add("omen");
+        setTimeout(function () { sigil.classList.remove("omen"); }, 1400);
+        io.unobserve(entry.target);
+      });
+    }, { threshold: 0.35 });
+    ["archives", "order", "void"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) io.observe(el);
     });
   }
 
@@ -347,6 +375,148 @@
     });
   }
 
+  /* ── Shared announcer for deliberate discoveries ── */
+  function announce(text) {
+    var live = document.getElementById("site-live");
+    if (live) live.textContent = text;
+  }
+
+  /* ── The Summoning: five runes, one order ── */
+  var RITE_ORDER = ["NULL", "ENTROPY", "VOID", "OATH", "ABYSS"];
+  function initRite() {
+    var rite = document.getElementById("rite");
+    var progress = document.getElementById("rite-progress");
+    var lore = document.getElementById("rite-lore");
+    var again = document.getElementById("rite-again");
+    if (!rite || !progress || !lore) return;
+    var runes = Array.prototype.slice.call(rite.querySelectorAll(".rune"));
+    if (!runes.length) return;
+    var sealed = 0;
+    var done = false;
+    function empty(silent) {
+      sealed = 0;
+      runes.forEach(function (b) { b.classList.remove("sealed"); });
+      rite.classList.remove("rejected");
+      progress.textContent = "the circle is empty — 0 of 5 sealed";
+      if (!silent) announce("The circle is broken and emptied.");
+    }
+    runes.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        if (done) return;
+        if (btn.dataset && btn.dataset.rune === RITE_ORDER[sealed]) {
+          btn.classList.add("sealed");
+          sealed += 1;
+          if (sealed >= RITE_ORDER.length) {
+            done = true;
+            lore.hidden = false;
+            progress.textContent = "the circle is complete — 5 of 5 sealed";
+            announce("The circle is complete. Hidden words are revealed below the runes.");
+          } else {
+            progress.textContent = "the circle holds — " + sealed + " of 5 sealed";
+          }
+        } else {
+          empty(true);
+          rite.classList.remove("rejected");
+          void rite.offsetWidth;
+          rite.classList.add("rejected");
+          setTimeout(function () { rite.classList.remove("rejected"); }, 1300);
+          progress.textContent = "a false word — the circle breaks and empties";
+          announce("A false word. The circle breaks and empties.");
+        }
+      });
+    });
+    rite.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !done) empty(false);
+    });
+    if (again) again.addEventListener("click", function () {
+      done = false;
+      lore.hidden = true;
+      empty(true);
+      announce("The words go cold. The circle waits.");
+    });
+  }
+
+  /* ── The Forbidden Archive: fictional fragments, honestly kept ── */
+  var HOARD_KEY = "abyssal-hoard-v1";
+  var FRAGMENTS = {
+    1: "Fragment I — beneath the threshold: the first oath was sworn in a blackout, typed by candlelight, pushed before dawn.",
+    2: "Fragment II — in the margin of the oath: null is not the absence of things. It is things, waiting to be named.",
+    3: "Fragment III — behind the archives: every deleted repository leaves a ghost. We keep candles for all of them.",
+    4: "Fragment IV — beneath the exit: the void does not forget, because it never learned how."
+  };
+  var ROMAN = { 1: "I", 2: "II", 3: "III", 4: "IV" };
+  var HOARD_HINT_FRESH = "Four fragments of fiction lie hidden where the site breathes — a faint mark in the threshold, the oath, the archives, and the exit. Find them all.";
+  function initHoard() {
+    var list = document.getElementById("hoard-list");
+    var count = document.getElementById("hoard-count");
+    var hint = document.getElementById("hoard-hint");
+    var resetBtn = document.getElementById("hoard-reset");
+    if (!list || !count) return;
+    var found = [];
+    try {
+      var store = window.localStorage ? window.localStorage.getItem(HOARD_KEY) : null;
+      var parsed = store ? JSON.parse(store) : [];
+      if (Array.isArray(parsed)) {
+        found = parsed.filter(function (n) { return FRAGMENTS[n]; });
+      }
+    } catch (e) { found = []; }
+    function save() {
+      try {
+        if (window.localStorage) window.localStorage.setItem(HOARD_KEY, JSON.stringify(found));
+      } catch (e) { /* private mode: the hoard lasts the visit */ }
+    }
+    function paintMarks() {
+      var marks = document.querySelectorAll(".frag-mark");
+      Array.prototype.forEach.call(marks, function (m) {
+        var id = parseInt(m.getAttribute("data-frag"), 10);
+        if (m.classList.toggle) m.classList.toggle("found", found.indexOf(id) !== -1);
+      });
+    }
+    function render() {
+      list.innerHTML = "";
+      [1, 2, 3, 4].forEach(function (n) {
+        var li = document.createElement("li");
+        if (found.indexOf(n) !== -1) {
+          li.className = "hoard-frag";
+          li.textContent = FRAGMENTS[n];
+        } else {
+          li.className = "hoard-missing";
+          li.textContent = "fragment " + ROMAN[n] + " — undiscovered";
+        }
+        list.appendChild(li);
+      });
+      count.textContent = found.length + " of 4 recovered";
+      if (resetBtn) resetBtn.hidden = found.length === 0;
+      paintMarks();
+    }
+    var marks = document.querySelectorAll(".frag-mark");
+    Array.prototype.forEach.call(marks, function (m) {
+      m.hidden = false;
+      m.addEventListener("click", function () {
+        var id = parseInt(m.getAttribute("data-frag"), 10);
+        if (!FRAGMENTS[id]) return;
+        if (found.indexOf(id) !== -1) {
+          announce("That fragment already rests in the archive.");
+          return;
+        }
+        found.push(id);
+        save();
+        render();
+        if (hint) hint.textContent = "Fragment " + ROMAN[id] + " recovered — " + found.length + " of 4. It waits below, in the archive.";
+        announce("Fragment " + ROMAN[id] + " recovered — " + found.length + " of 4.");
+      });
+    });
+    if (resetBtn) resetBtn.addEventListener("click", function () {
+      if (!found.length) return;
+      found = [];
+      save();
+      render();
+      if (hint) hint.textContent = HOARD_HINT_FRESH;
+      announce("The hoard is scattered. The fragments hide again.");
+    });
+    render();
+  }
+
   /* ── The terminal ── */
   function initTerminal() {
     var form = document.getElementById("term-form");
@@ -372,9 +542,13 @@
       var p = document.createElement("p");
       var a = document.createElement("a");
       a.href = url;
-      a.rel = "noopener";
-      a.target = "_blank";
-      a.textContent = label + " ↗";
+      if (url.charAt(0) === "#") {
+        a.textContent = label + " ↓";
+      } else {
+        a.rel = "noopener";
+        a.target = "_blank";
+        a.textContent = label + " ↗";
+      }
       p.appendChild(a);
       out.appendChild(p);
       out.scrollTop = out.scrollHeight;
@@ -390,14 +564,38 @@
     var COMMANDS = {
       help: function () {
         line("words the abyss understands:", "t-dim");
-        line("  oath       — recite the oath");
-        line("  archives   — list recovered fragments");
-        line("  order      — name the verified presences");
-        line("  void       — stare into it");
-        line("  whoami     — ask who you are here");
-        line("  open <n>   — open fragment n in a new passage");
-        line("  clear      — forget everything on this screen");
+        line("  manifest     — recite the manifest of the order");
+        line("  repositories — list fragments from the live record");
+        line("  summon       — learn the summoning rite");
+        line("  oath         — recite the oath");
+        line("  archives     — list recovered fragments");
+        line("  order        — name the verified presences");
+        line("  void         — stare into it");
+        line("  whoami       — ask who you are here");
+        line("  open <n>     — open fragment n in a new passage");
+        line("  clear        — forget everything on this screen");
+        line("tip: ↑ ↓ recall words · esc clears the line", "t-dim");
         line("rumor: some words carry weight. try: swear", "t-dim");
+      },
+      manifest: function () {
+        OATH_LINES.forEach(function (l) { line(l, "t-ok"); });
+        line("— the manifest. live it or leave it.", "t-dim");
+      },
+      repositories: function () {
+        if (!state.repos.length) {
+          line("the archives are still being consulted. breathe, then ask again.", "t-dim");
+          return;
+        }
+        state.repos.forEach(function (r, i) {
+          line("  " + (i + 1) + "  " + (r.full_name || r.name) + "  ·  " + starText(r.stargazers_count) + "  ·  " + (r.language || "language unspecified"), "t-ok");
+        });
+        if (!state.live) line("shown from the offline cache of " + FALLBACK_VERIFIED + ".", "t-dim");
+        line("“open <n>” walks through any door above.", "t-dim");
+      },
+      summon: function () {
+        line("five runes. one order. a false word empties the circle.", "t-blood");
+        line("the ring around the first seal speaks the order — read it, then press the runes in turn.", "t-dim");
+        linkLine("descend to the rite", "#void");
       },
       oath: function () {
         OATH_LINES.forEach(function (l) { line(l, "t-ok"); });
@@ -469,9 +667,32 @@
 
     form.addEventListener("submit", function (e) {
       e.preventDefault();
-      run(input.value);
+      var cmd = input.value;
+      if (cmd.trim() && hist[hist.length - 1] !== cmd) hist.push(cmd);
+      if (hist.length > 50) hist.shift();
+      hi = -1;
+      run(cmd);
       input.value = "";
       input.focus();
+    });
+
+    var hist = [];
+    var hi = -1;
+    input.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowUp") {
+        e.preventDefault();
+        if (!hist.length) return;
+        hi = hi < 0 ? hist.length - 1 : Math.max(0, hi - 1);
+        input.value = hist[hi];
+      } else if (e.key === "ArrowDown") {
+        e.preventDefault();
+        if (hi < 0) return;
+        hi = hi + 1 >= hist.length ? -1 : hi + 1;
+        input.value = hi < 0 ? "" : hist[hi];
+      } else if (e.key === "Escape") {
+        input.value = "";
+        hi = -1;
+      }
     });
 
     line("abyssal oath terminal — v0.1", "t-dim");
@@ -483,7 +704,10 @@
   initScramble();
   initNav();
   initSigil();
+  initOmens();
   initClock();
+  initRite();
+  initHoard();
   loadArchives();
   loadMembers();
   initTerminal();
