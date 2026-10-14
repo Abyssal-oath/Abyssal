@@ -17,6 +17,7 @@
 </head>
 <body>
   <a class="skip" href="#main">Skip to the descent</a>
+  <p class="visually-hidden" aria-live="polite" id="site-live"></p>
 
   <header class="topbar" id="top">
     <a class="brand" href="#threshold" aria-label="Abyssal Oath — back to the threshold">
@@ -72,7 +73,8 @@
             <circle cx="200" cy="104" r="2.5" fill="#D00000"/>
             <circle cx="200" cy="296" r="2.5" fill="#D00000"/>
           </g>
-          <g aria-hidden="true">
+          <g class="sigil-gaze" aria-hidden="true">
+            <ellipse cx="200" cy="200" rx="30" ry="15" fill="none" stroke="#E6E0D5" stroke-opacity=".45" stroke-width="1"/>
             <rect x="193" y="193" width="14" height="14" fill="none" stroke="#E6E0D5" stroke-opacity=".7" stroke-width="1.5" transform="rotate(45 200 200)"/>
             <circle cx="200" cy="200" r="2.5" fill="#D00000"/>
           </g>
@@ -89,7 +91,7 @@
       </div>
 
       <div class="threshold-meta meta-row meta-foot">
-        <span>0.0000° N, 0.0000° E — null island (fictional styling)</span>
+        <span>0.0000° N, 0.0000° E — null island (fictional styling) <button type="button" class="frag-mark" data-frag="1" aria-label="A faint mark. Recover a hidden fragment." hidden><span aria-hidden="true">◈</span></button></span>
         <span class="scroll-cue" aria-hidden="true">scroll to descend ↓</span>
       </div>
     </section>
@@ -110,7 +112,7 @@
       </div>
       <div class="oath-creed">
         <p>Null is not empty. Null is unwritten. We take the void as raw material — entropy as discipline, decay as documentation — and forge systems that outlast their makers. No metrics theater. No borrowed glory. What survives the abyss earns the name.</p>
-        <p class="oath-sign">— sworn in code, sealed in darkness</p>
+        <p class="oath-sign">— sworn in code, sealed in darkness <button type="button" class="frag-mark" data-frag="2" aria-label="A faint mark. Recover a hidden fragment." hidden><span aria-hidden="true">◈</span></button></p>
       </div>
     </section>
 
@@ -138,7 +140,7 @@
           </li>
         </noscript>
       </ol>
-      <p class="archive-foot"><a href="https://github.com/Abyssal-oath?tab=repositories" rel="noopener">Survey the full record on GitHub<span aria-hidden="true"> ↗</span></a></p>
+      <p class="archive-foot"><a href="https://github.com/Abyssal-oath?tab=repositories" rel="noopener">Survey the full record on GitHub<span aria-hidden="true"> ↗</span></a> <button type="button" class="frag-mark" data-frag="3" aria-label="A faint mark. Recover a hidden fragment." hidden><span aria-hidden="true">◈</span></button></p>
     </section>
 
     <!-- 04 · THE ORDER -->
@@ -188,7 +190,7 @@
         <form class="term-in" id="term-form">
           <label class="visually-hidden" for="term-input">Command the abyss</label>
           <span class="term-prompt" aria-hidden="true">&gt;</span>
-          <input class="term-input" id="term-input" name="command" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="64" placeholder="type 'help' — the abyss listens">
+          <input class="term-input" id="term-input" name="command" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="64" enterkeyhint="go" placeholder="type 'help' — it listens">
         </form>
         <noscript><p class="term-noscript">The terminal requires JavaScript. The oath, however, does not: scroll on.</p></noscript>
       </div>
@@ -203,6 +205,31 @@
           <p class="seal-meta">Recovered fragment · origin unverified · handle accordingly</p>
         </div>
       </details>
+
+      <div class="rite" id="rite">
+        <p class="rite-caption">The Summoning — five runes, one order</p>
+        <p class="rite-hint">The ring around the first seal speaks the order. Read it, then press the runes in turn. The circle keeps count; a false word empties it. <span class="rite-keys">Tab reaches every rune. Escape breaks the circle.</span></p>
+        <div class="rite-runes" role="group" aria-label="Summoning runes">
+          <button type="button" class="rune" data-rune="VOID">void</button>
+          <button type="button" class="rune" data-rune="OATH">oath</button>
+          <button type="button" class="rune" data-rune="NULL">null</button>
+          <button type="button" class="rune" data-rune="ABYSS">abyss</button>
+          <button type="button" class="rune" data-rune="ENTROPY">entropy</button>
+        </div>
+        <p class="rite-progress" id="rite-progress" aria-live="polite">the circle is empty — 0 of 5 sealed</p>
+        <div class="rite-lore" id="rite-lore" hidden>
+          <p class="rite-verse">“Five words, one breath, and the dark leans closer to listen. You did not find this place. <strong>It allowed you.</strong>”</p>
+          <p class="rite-after"><button type="button" class="rite-again" id="rite-again">let the words go cold</button></p>
+        </div>
+        <noscript><p class="rite-noscript">The summoning and the hidden archive require JavaScript; without it these are dead letters.</p></noscript>
+      </div>
+
+      <div class="hoard" id="hoard">
+        <p class="hoard-caption">The Forbidden Archive — <span id="hoard-count">0 of 4 recovered</span></p>
+        <ol class="hoard-list" id="hoard-list"></ol>
+        <p class="hoard-hint" id="hoard-hint" aria-live="polite">Four fragments of fiction lie hidden where the site breathes — a faint mark in the threshold, the oath, the archives, and the exit. Find them all.</p>
+        <p><button type="button" class="hoard-reset" id="hoard-reset" hidden>scatter the hoard</button></p>
+      </div>
     </section>
   </main>
 
@@ -232,7 +259,7 @@
         </ul>
       </nav>
     </div>
-    <p class="exit-status">sys // dormant · <span id="exit-clock">--:--:--</span> utc · the seal holds</p>
+    <p class="exit-status">sys // dormant · <span id="exit-clock">--:--:--</span> utc · the seal holds <button type="button" class="frag-mark" data-frag="4" aria-label="A faint mark. Recover a hidden fragment." hidden><span aria-hidden="true">◈</span></button></p>
     <h2 class="visually-hidden" id="exit-title">The Exit</h2>
   </footer>
 
