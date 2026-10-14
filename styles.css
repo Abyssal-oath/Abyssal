@@ -297,6 +297,13 @@ section, footer.exit {
 }
 .sigil-spin-a { transform-origin: 200px 200px; animation: spin 140s linear infinite; }
 .sigil-spin-b { transform-origin: 200px 200px; animation: spin-rev 200s linear infinite; }
+/* The watcher: the eye follows the visitor; omens flare the star. */
+.sigil-gaze {
+  transform: translate3d(var(--gx, 0px), var(--gy, 0px), 0);
+  transition: transform 0.4s ease-out;
+}
+.sigil-star { transition: stroke-opacity 0.8s ease; }
+.sigil.omen .sigil-star { stroke-opacity: 0.9; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @keyframes spin-rev { to { transform: rotate(-360deg); } }
 .sigil-runes {
@@ -665,7 +672,8 @@ a.archive-row { text-decoration: none; }
   border: none;
   color: var(--bone);
   font-family: var(--mono);
-  font-size: 0.9rem;
+  font-size: 1rem;
+  padding: 0.6rem 0;
   caret-color: var(--ritual);
   min-width: 0;
 }
@@ -693,7 +701,7 @@ a.archive-row { text-decoration: none; }
 }
 .seal-summary::-webkit-details-marker { display: none; }
 .seal-summary:hover { color: var(--bone); background: #0c0c0c; }
-.seal-state { color: var(--ritual); }
+.seal-state { color: var(--ritual); white-space: nowrap; }
 .seal[open] .seal-state { color: var(--ash-dim); }
 .seal-body {
   border-top: 1px solid var(--line-faint);
@@ -820,3 +828,172 @@ a.archive-row { text-decoration: none; }
   .sigil-spin-a, .sigil-spin-b { animation: none; }
   .term-prompt { animation: none; }
 }
+
+/* ═══ Fragment marks: faint until found ═══ */
+.frag-mark {
+  background: none;
+  border: none;
+  color: var(--ash-dim);
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0.6rem;
+  margin: -0.6rem 0 -0.6rem 0.2rem;
+  vertical-align: baseline;
+}
+.frag-mark:hover { color: var(--bone); }
+.frag-mark.found { color: var(--bone); cursor: default; }
+
+/* ═══ 05b · THE SUMMONING ═══ */
+.rite {
+  max-width: 860px;
+  margin: 2.5rem auto 0;
+  border: 1px solid var(--line);
+  padding: clamp(1.5rem, 4vw, 2.5rem);
+  transition: border-color 0.4s ease;
+}
+.rite.rejected { border-color: var(--ritual); }
+.rite-caption {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--ash);
+}
+.rite-hint {
+  margin-top: 1rem;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1.1rem;
+  line-height: 1.6;
+  color: var(--ash);
+}
+.rite-keys {
+  display: block;
+  margin-top: 0.75rem;
+  font-family: var(--mono);
+  font-style: normal;
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  color: var(--ash-dim);
+}
+.rite-runes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 1.75rem 0 1.5rem;
+}
+.rune {
+  background: none;
+  border: 1px solid var(--line);
+  color: var(--ash);
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  padding: 1rem 1.5rem;
+  min-height: 48px;
+  cursor: pointer;
+}
+.rune:hover { color: var(--bone); border-color: rgba(230, 224, 213, 0.4); }
+.rune:active { transform: translateY(1px); }
+.rune.sealed { color: var(--bone); border-color: var(--ritual); }
+.rite-progress {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  color: var(--ash-dim);
+}
+.rite-lore {
+  border-top: 1px solid var(--line-faint);
+  margin-top: 1.75rem;
+  padding-top: 1.75rem;
+}
+.rite-verse {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: clamp(1.5rem, 3.4vw, 2rem);
+  line-height: 1.45;
+}
+.rite-verse strong { color: var(--ritual); font-weight: 400; }
+.rite-after { margin-top: 1.5rem; }
+.rite-again {
+  background: none;
+  border: 1px solid rgba(230, 224, 213, 0.35);
+  color: var(--bone);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  padding: 0.8rem 1.6rem;
+  min-height: 48px;
+  cursor: pointer;
+}
+.rite-again:hover { border-color: var(--ritual); }
+.rite-noscript {
+  margin-top: 1.25rem;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  color: var(--ash);
+}
+
+/* ═══ 05c · THE FORBIDDEN ARCHIVE ═══ */
+.hoard {
+  max-width: 860px;
+  margin: 2.5rem auto 0;
+  border: 1px solid var(--line);
+  padding: clamp(1.5rem, 4vw, 2.5rem);
+}
+.hoard-caption {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--ash);
+}
+.hoard-list {
+  list-style: none;
+  padding: 0;
+  margin: 1.5rem 0;
+  display: grid;
+  gap: 1rem;
+}
+.hoard-frag {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1.12rem;
+  line-height: 1.6;
+  color: var(--bone);
+  border-left: 1px solid var(--ritual);
+  padding-left: 1.1rem;
+}
+.hoard-missing {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  color: var(--ash-dim);
+  border-left: 1px solid var(--line);
+  padding-left: 1.1rem;
+}
+.hoard-hint {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  line-height: 1.8;
+  color: var(--ash-dim);
+}
+.hoard-reset {
+  margin-top: 1.25rem;
+  background: none;
+  border: 1px solid rgba(230, 224, 213, 0.35);
+  color: var(--bone);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  padding: 0.8rem 1.6rem;
+  min-height: 48px;
+  cursor: pointer;
+}
+.hoard-reset:hover { border-color: var(--ritual); }
