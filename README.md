@@ -20,6 +20,7 @@ python3 -m http.server 8080
 - `index.html` — sections 01–06: Threshold, Oath, Archives, Order, Void, Exit
 - `styles.css` — token system, ritual layout, responsive rules
 - `app.js` — reveals, sigil parallax, terminal, live GitHub data adapter
+- `audio.js` — procedural Web Audio horror soundscape (no audio assets)
 - `gl/` — Three.js experience: `boot.js`, `engine.js`, `world.js`, `shaders.js`, `config.js`
 - `vendor/three.module.min.js` — self-hosted Three.js (MIT), no CDN dependency
 - `favicon.svg` — the seven-pointed seal
