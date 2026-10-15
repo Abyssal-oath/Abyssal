@@ -422,6 +422,7 @@
         if (btn.dataset && btn.dataset.rune === RITE_ORDER[sealed]) {
           btn.classList.add("sealed");
           sealed += 1;
+          window.dispatchEvent(new CustomEvent("abyss:rune", { detail: { ok: true } }));
           if (sealed >= RITE_ORDER.length) {
             done = true;
             lore.hidden = false;
@@ -433,6 +434,7 @@
           }
         } else {
           empty(true);
+          window.dispatchEvent(new CustomEvent("abyss:rune", { detail: { ok: false } }));
           rite.classList.remove("rejected");
           void rite.offsetWidth;
           rite.classList.add("rejected");
