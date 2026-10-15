@@ -33,6 +33,15 @@
       </svg>
       <span class="brand-word">Abyssal Oath</span>
     </a>
+    <div class="sound-ctl">
+      <button class="sound-toggle" id="sound-toggle" type="button" aria-pressed="false" aria-label="Toggle ambient sound">
+        <span class="sound-word">Sound</span>
+        <span class="sound-state" id="sound-state">Off</span>
+        <span class="sound-dot" aria-hidden="true"></span>
+      </button>
+      <label class="visually-hidden" for="sound-volume">Ambient volume</label>
+      <input class="sound-volume" id="sound-volume" type="range" min="0" max="100" value="70">
+    </div>
     <nav class="topnav" aria-label="Primary">
       <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-list">
         <span class="visually-hidden">Open navigation</span>
@@ -302,5 +311,6 @@
   <script type="module" src="gl/boot.js"></script>
   <script src="app.js" defer></script>
   <script src="cursor.js" defer></script>
+  <script src="audio.js" defer></script>
 </body>
 </html>
