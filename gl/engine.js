@@ -53,6 +53,29 @@ export function initEngine(canvas) {
     scrollTarget = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
   }
 
+  function zoneFor(t) {
+    if (t < 0.12) return "cathedral";
+    if (t < 0.3) return "oath";
+    if (t < 0.48) return "archives";
+    if (t < 0.62) return "order";
+    if (t < 0.88) return "void";
+    return "exit";
+  }
+  let lastZone = "";
+  function checkZone() {
+    const z = zoneFor(scrollCur);
+    if (z !== lastZone) {
+      lastZone = z;
+      window.dispatchEvent(new CustomEvent("abyss:zone", { detail: { zone: z } }));
+    }
+  }
+  function sfx(name) {
+    const A = window.__abyssAudio;
+    if (A) {
+      try { A.sfx(name); } catch (err) { /* audio must never break the scene */ }
+    }
+  }
+
   function placeCamera() {
     const s = samplePath(scrollCur);
     const introLift = Math.max(0, 1 - introT) * 3;
@@ -92,6 +115,7 @@ export function initEngine(canvas) {
     awake.lastFocus = document.activeElement;
     veil.hidden = false;
     document.body.classList.add("null-state");
+    sfx("awakeningResolve");
     if (veilTitle) veilTitle.focus({ preventScroll: true });
     announce("The awakening opens. A hidden null-state of the site is revealed.");
   }
@@ -110,6 +134,9 @@ export function initEngine(canvas) {
     if (!eligible() || awake.phase !== "idle") return false;
     awake.invoker = invoker || null;
     updateAwakening.spiked = false;
+    sfx("fracture");
+    sfx("awakeningStart");
+    window.dispatchEvent(new CustomEvent("abyss:core", { detail: { open: 1 } }));
     if (reduceMotion) {
       world.setOpenTarget(1);
       world.setSpinBoost(1.6);
@@ -128,6 +155,7 @@ export function initEngine(canvas) {
   function returnToSite() {
     awake.phase = "idle";
     updateAwakening.spiked = false;
+    sfx("awakeningEnd");
     world.setCinematic(false);
     world.setSpinBoost(1.6);
     renderer.toneMappingExposure = 1;
@@ -151,6 +179,7 @@ export function initEngine(canvas) {
         updateAwakening.spiked = true;
         world.pulse();
         world.shock();
+        sfx("awakeningImpact");
         scene.fog.color.setHex(0x1a0202);
       }
     } else {
@@ -179,6 +208,7 @@ export function initEngine(canvas) {
     world.setWatchful(n >= 4);
     if (n >= 4 && !flags.hoardCelebrated) {
       flags.hoardCelebrated = true;
+      sfx("fracture");
       if (!reduceMotion) world.fracture();
     }
     requestRender();
@@ -250,6 +280,7 @@ export function initEngine(canvas) {
     if (performance.now() - pointer.lastMove > 2500) pointer.active = false;
     scrollCur += (scrollTarget - scrollCur) * Math.min(1, dt * 2.4);
     if (Math.abs(scrollTarget - scrollCur) < 0.0004) scrollCur = scrollTarget;
+    checkZone();
     updateAwakening(dt);
     renderFrame(dt, time);
     frames += 1;
@@ -283,6 +314,7 @@ export function initEngine(canvas) {
       renderQueued = false;
       readScroll();
       scrollCur = scrollTarget;
+      checkZone();
       renderFrame(0.016, 1.5);
     });
   }
@@ -293,6 +325,7 @@ export function initEngine(canvas) {
 
   readScroll();
   scrollCur = scrollTarget;
+  checkZone();
   renderFrame(0.016, 0.5);
   start();
 
@@ -300,6 +333,7 @@ export function initEngine(canvas) {
     awaken(invoker) { return awaken(invoker || null); },
     isEligible: eligible,
     whyNot,
+    zone() { return lastZone; },
     debug() {
       return {
         calls: renderer.info.render.calls,
