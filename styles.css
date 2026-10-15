@@ -183,6 +183,55 @@ a { color: inherit; }
   align-items: center;
   justify-content: center;
 }
+
+/* — Sound control: compact, mono, terminal-native — */
+.sound-ctl {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-left: auto;
+  margin-right: 1.25rem;
+}
+.sound-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: none;
+  border: 1px solid transparent;
+  color: var(--ash);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  padding: 0.6rem 0.5rem;
+  min-height: 44px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.sound-toggle:hover { color: var(--bone); border-color: var(--line); }
+.sound-state { color: var(--ash-dim); }
+.sound-toggle.is-live .sound-state { color: var(--bone); }
+.sound-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ash-dim);
+}
+.sound-toggle.is-live .sound-dot { background: var(--ritual); }
+.sound-volume {
+  width: 84px;
+  accent-color: var(--ritual);
+  cursor: pointer;
+}
+@media (max-width: 760px) {
+  .sound-ctl {
+    gap: 0.4rem;
+    margin-right: 0.75rem;
+  }
+  .sound-word { display: none; }
+  .sound-volume { width: 60px; }
+  .brand-word { white-space: nowrap; }
+}
 .nav-toggle-bars,
 .nav-toggle-bars::before,
 .nav-toggle-bars::after {
@@ -786,8 +835,7 @@ a.archive-row { text-decoration: none; }
   .oath-offset { justify-self: start; text-align: left; }
 }
 @media (max-width: 760px) {
-  .nav-toggle { display: inline-flex; }
-  .nav-list {
+  .nav-toggle { display: inline-flex; }  .nav-list {
     display: none;
     position: absolute;
     top: 100%;
