@@ -221,6 +221,7 @@
       var a = document.createElement("a");
       a.className = "archive-name";
       a.textContent = repo.full_name || repo.name;
+      a.dataset.cursor = "relic";
       var href = safeURL(repo.html_url);
       if (href) {
         a.href = href;
@@ -234,6 +235,11 @@
       desc.textContent = repo.description || "No description inscribed.";
       main.appendChild(a);
       main.appendChild(desc);
+      ["mouseenter", "focus"].forEach(function (kind) {
+        a.addEventListener(kind, function () {
+          window.dispatchEvent(new CustomEvent("abyss:repo-focus", { detail: { index: i } }));
+        });
+      });
 
       var meta = document.createElement("div");
       meta.className = "archive-meta";
@@ -302,6 +308,11 @@
       });
       state.repos = list;
       state.live = true;
+      window.dispatchEvent(new CustomEvent("abyss:repos", {
+        detail: { repos: list.slice(0, 6).map(function (r) {
+          return { name: r.full_name || r.name, stars: starText(r.stargazers_count), url: safeURL(r.html_url) };
+        }) }
+      }));
       if (!list.length) {
         if (ol) ol.innerHTML = "";
         showEmpty();
@@ -318,6 +329,11 @@
       state.repos = FALLBACK_REPOS.slice();
       state.live = false;
       renderRepos(state.repos);
+      window.dispatchEvent(new CustomEvent("abyss:repos", {
+        detail: { repos: state.repos.map(function (r) {
+          return { name: r.full_name || r.name, stars: starText(r.stargazers_count), url: safeURL(r.html_url) };
+        }) }
+      }));
       var reason = err && err.name === "AbortError" ? "request timed out" : err && err.status ? "HTTP " + err.status : "network failure";
       showFallbackNote(reason);
       setStatus("Offline cache — last verified " + FALLBACK_VERIFIED + ".");
@@ -411,6 +427,7 @@
             lore.hidden = false;
             progress.textContent = "the circle is complete — 5 of 5 sealed";
             announce("The circle is complete. Hidden words are revealed below the runes.");
+            window.dispatchEvent(new CustomEvent("abyss:rite", { detail: { done: true } }));
           } else {
             progress.textContent = "the circle holds — " + sealed + " of 5 sealed";
           }
@@ -433,6 +450,7 @@
       lore.hidden = true;
       empty(true);
       announce("The words go cold. The circle waits.");
+      window.dispatchEvent(new CustomEvent("abyss:rite", { detail: { done: false } }));
     });
   }
 
@@ -451,8 +469,10 @@
     var count = document.getElementById("hoard-count");
     var hint = document.getElementById("hoard-hint");
     var resetBtn = document.getElementById("hoard-reset");
+    var awakenBtn = document.getElementById("awaken-btn");
     if (!list || !count) return;
     var found = [];
+    var riteDone = false;
     try {
       var store = window.localStorage ? window.localStorage.getItem(HOARD_KEY) : null;
       var parsed = store ? JSON.parse(store) : [];
@@ -464,6 +484,9 @@
       try {
         if (window.localStorage) window.localStorage.setItem(HOARD_KEY, JSON.stringify(found));
       } catch (e) { /* private mode: the hoard lasts the visit */ }
+    }
+    function updateAwakenBtn() {
+      if (awakenBtn) awakenBtn.hidden = !(riteDone && found.length === 4);
     }
     function paintMarks() {
       var marks = document.querySelectorAll(".frag-mark");
@@ -487,7 +510,9 @@
       });
       count.textContent = found.length + " of 4 recovered";
       if (resetBtn) resetBtn.hidden = found.length === 0;
+      updateAwakenBtn();
       paintMarks();
+      window.dispatchEvent(new CustomEvent("abyss:hoard", { detail: { found: found.length } }));
     }
     var marks = document.querySelectorAll(".frag-mark");
     Array.prototype.forEach.call(marks, function (m) {
@@ -504,6 +529,9 @@
         render();
         if (hint) hint.textContent = "Fragment " + ROMAN[id] + " recovered — " + found.length + " of 4. It waits below, in the archive.";
         announce("Fragment " + ROMAN[id] + " recovered — " + found.length + " of 4.");
+        if (found.length === 4) {
+          announce("The hoard is complete. Somewhere below, the watcher opens its eyes — and something stirs, awaiting the rite.");
+        }
       });
     });
     if (resetBtn) resetBtn.addEventListener("click", function () {
@@ -513,6 +541,14 @@
       render();
       if (hint) hint.textContent = HOARD_HINT_FRESH;
       announce("The hoard is scattered. The fragments hide again.");
+    });
+    window.addEventListener("abyss:rite", function (e) {
+      riteDone = !!(e.detail && e.detail.done);
+      updateAwakenBtn();
+    });
+    if (awakenBtn) awakenBtn.addEventListener("click", function () {
+      if (window.__abyss3d) window.__abyss3d.awaken(awakenBtn);
+      else announce("The deep is silent here — the 3D void did not wake.");
     });
     render();
   }
@@ -573,6 +609,7 @@
         line("  void         — stare into it");
         line("  whoami       — ask who you are here");
         line("  open <n>     — open fragment n in a new passage");
+        line("  awaken       — attempt the secret awakening, if earned");
         line("  clear        — forget everything on this screen");
         line("tip: ↑ ↓ recall words · esc clears the line", "t-dim");
         line("rumor: some words carry weight. try: swear", "t-dim");
@@ -629,6 +666,17 @@
       },
       whoami: function () {
         line(state.sworn ? "sworn. the abyss knows you now." : "a guest. the abyss has not named you. yet.", "t-ok");
+      },
+      awaken: function () {
+        var deep = window.__abyss3d;
+        if (!deep) {
+          line("the deep is silent here — the 3D void did not wake.", "t-dim");
+        } else if (deep.isEligible()) {
+          line("the deep inhales. hold still.", "t-blood");
+          deep.awaken();
+        } else {
+          line("not yet. " + deep.whyNot(), "t-dim");
+        }
       },
       clear: function () {
         out.innerHTML = "";
