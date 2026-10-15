@@ -997,3 +997,219 @@ a.archive-row { text-decoration: none; }
   cursor: pointer;
 }
 .hoard-reset:hover { border-color: var(--ritual); }
+
+/* ═══ Demonic cursor: dagger tip, aura, broken ring, embers ═══ */
+body.curse *:not(input):not(textarea):not(select):not([contenteditable="true"]) {
+  cursor: none;
+}
+#cursor-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 4000;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+#cursor-layer.is-on { opacity: 1; }
+#cursor-layer.is-idle { opacity: 0.35; }
+#cursor-embers {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.cur-aura, .cur-ring, .cur-tip, .cur-pulse { position: absolute; top: 0; left: 0; }
+.cur-aura {
+  width: 52px;
+  height: 52px;
+  margin: -26px 0 0 -26px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(208, 0, 0, 0.26) 0%, rgba(139, 0, 0, 0.12) 42%, transparent 68%);
+  border: 1px solid rgba(230, 224, 213, 0.10);
+  transition: transform 0.18s ease-out, opacity 0.25s ease, background-color 0.3s ease, scale 0.3s ease;
+}
+.cur-ring { width: 44px; height: 44px; margin: -22px 0 0 -22px; }
+.cur-spin {
+  width: 100%;
+  height: 100%;
+  animation: ring-turn 14s linear infinite;
+}
+#cursor-layer.is-idle .cur-spin { animation-play-state: paused; }
+.cur-ring svg {
+  width: 100%;
+  height: 100%;
+  transition: transform 0.25s ease, opacity 0.25s ease;
+}
+@keyframes ring-turn { to { transform: rotate(360deg); } }
+.cur-pulse {
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border-radius: 50%;
+  border: 1px solid var(--ritual);
+  opacity: 0;
+}
+.cur-pulse.go { animation: pulse-out 0.45s ease-out; }
+@keyframes pulse-out {
+  from { opacity: 0.9; scale: 0.4; }
+  to { opacity: 0; scale: 3.2; }
+}
+.cur-tip svg {
+  display: block;
+  width: 22px;
+  height: 30px;
+  transform: translate(-7px, -1px);
+  transition: transform 0.18s ease, opacity 0.2s ease;
+  filter: drop-shadow(0 0 3px rgba(0, 0, 0, 0.9));
+}
+/* hover: dagger dips, ring opens */
+#cursor-layer.is-hover .cur-tip svg { transform: translate(-7px, -1px) rotate(-10deg) scale(1.22); }
+#cursor-layer.is-hover .cur-spin { animation-duration: 5s; }
+#cursor-layer.is-hover .cur-ring svg { transform: scale(1.32); }
+#cursor-layer.is-hover .cur-aura { background: radial-gradient(circle, rgba(208, 0, 0, 0.34) 0%, rgba(139, 0, 0, 0.16) 46%, transparent 70%); }
+/* click */
+#cursor-layer.is-down .cur-tip svg { transform: translate(-7px, -1px) scale(0.86); }
+/* text selection + disabled + fields */
+#cursor-layer.is-select .cur-tip,
+#cursor-layer.is-select .cur-ring { opacity: 0.45; }
+#cursor-layer.is-disabled .cur-tip,
+#cursor-layer.is-disabled .cur-ring { opacity: 0.35; }
+#cursor-layer.is-field .cur-tip,
+#cursor-layer.is-field .cur-ring,
+#cursor-layer.is-field .cur-aura { opacity: 0; }
+/* contextual rites */
+#cursor-layer.sp-sigil .cur-spin { animation-duration: 3.5s; }
+#cursor-layer.sp-sigil .cur-aura,
+#cursor-layer.sp-core .cur-aura {
+  background: radial-gradient(circle, rgba(208, 0, 0, 0.4) 0%, rgba(139, 0, 0, 0.2) 48%, transparent 72%);
+  transform-origin: center;
+  scale: 1.25;
+}
+#cursor-layer.sp-core .cur-tip svg { transform: translate(-7px, -1px) scale(1.4); }
+#cursor-layer.sp-rune .cur-tip svg { transform: translate(-7px, -1px) rotate(38deg); }
+#cursor-layer.sp-relic .cur-ring svg { transform: scale(1.5); }
+#cursor-layer.sp-secret .cur-aura {
+  animation: secret-breathe 2.2s ease-in-out infinite;
+}
+@keyframes secret-breathe {
+  50% { scale: 1.35; }
+}
+/* scene-empowered aura after rite / full hoard */
+#cursor-layer.empowered .cur-aura {
+  border-color: rgba(208, 0, 0, 0.45);
+  background: radial-gradient(circle, rgba(208, 0, 0, 0.36) 0%, rgba(139, 0, 0, 0.18) 46%, transparent 70%);
+}
+
+/* ═══ The 3D deep: one fixed canvas, never intercepting ═══ */
+#abyss-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 2.5s ease;
+}
+body.gl-ready #abyss-canvas { opacity: 1; }
+.abyss-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 42%, transparent 46%, rgba(0, 0, 0, 0.5) 100%);
+}
+main, footer.exit {
+  position: relative;
+  z-index: 1;
+}
+.threshold, .void { background: transparent; }
+body.gl-ready .wordmark,
+body.gl-ready .threshold-title,
+body.gl-ready .threshold-statement,
+body.gl-ready .section-standfirst {
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.9), 0 0 2px rgba(0, 0, 0, 0.9);
+}
+
+/* ═══ The Awakening: hidden null-state ═══ */
+.hoard-awaken {
+  margin-top: 1.25rem;
+  margin-left: 0.75rem;
+  background: var(--blood);
+  border: 1px solid var(--ritual);
+  color: var(--bone);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  padding: 0.8rem 1.6rem;
+  min-height: 48px;
+  cursor: pointer;
+}
+.hoard-awaken:hover { background: var(--ritual); }
+.awaken-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 2500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--pad);
+  background: rgba(3, 3, 3, 0.93);
+}
+.awaken-veil[hidden] { display: none; }
+.awaken-panel {
+  max-width: 620px;
+  border: 1px solid var(--ritual);
+  background: #070707;
+  padding: clamp(2rem, 6vw, 3.5rem);
+  text-align: center;
+}
+.awaken-eyebrow {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--ash-dim);
+}
+.awaken-panel h2 {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(2.4rem, 7vw, 4rem);
+  line-height: 1.1;
+  margin: 1.25rem 0;
+}
+.awaken-panel h2:focus { outline: none; }
+.awaken-panel h2:focus-visible {
+  outline: 2px solid var(--bone);
+  outline-offset: 4px;
+}
+.awaken-lore {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: clamp(1.15rem, 2.6vw, 1.4rem);
+  line-height: 1.65;
+  color: var(--ash);
+}
+.awaken-stats {
+  margin-top: 1.5rem;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  color: var(--ash-dim);
+}
+.awaken-return {
+  margin-top: 2rem;
+  background: var(--bone);
+  border: none;
+  color: #050505;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  padding: 1rem 2.1rem;
+  min-height: 48px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.awaken-return:hover { background: var(--blood); color: var(--bone); }
