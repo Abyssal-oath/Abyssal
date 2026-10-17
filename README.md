@@ -18,6 +18,10 @@ python3 -m http.server 8080
 ## Structure
 
 - `index.html` — sections 01–06: Threshold, Oath, Archives, Order, Void, Exit
+- `sanctum.html` / `sanctum.css` / `sanctum.js` — The Inner Sanctum: the member-only chamber (GitHub-OAuth gated, SSE chat); see `docs/SANCTUM.md`
+- `api/` — the serverless API behind /api/*: auth, sessions, messages, members, stream
+- `db/schema.sql` — the sanctum's Postgres schema
+- `tests/` — 37-test suite over a fake GitHub + in-memory store (`npm test`)
 - `styles.css` — token system, ritual layout, responsive rules
 - `app.js` — reveals, sigil parallax, terminal, live GitHub data adapter
 - `constellation.js` — the Order constellation: live public members in a circular void (pagination, cache, visibility-aware polling)
