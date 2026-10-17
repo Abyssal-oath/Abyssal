@@ -27,7 +27,6 @@
   var FALLBACK_MEMBERS = [{ login: "BikramGole", html_url: "https://github.com/BikramGole" }];
 
   var ORG_REPOS_URL = "https://api.github.com/orgs/Abyssal-oath/repos?type=public&per_page=100";
-  var ORG_MEMBERS_URL = "https://api.github.com/orgs/Abyssal-oath/members?per_page=100";
 
   var state = { repos: [], members: [], live: false, sworn: false };
 
@@ -340,54 +339,15 @@
     });
   }
 
-  /* ── Roster: live enhancement over truthful static markup ── */
-  function renderMembers(list) {
-    var ul = document.getElementById("roster-list");
-    if (!ul) return;
-    ul.innerHTML = "";
-    list.forEach(function (m) {
-      if (!m || !m.login) return;
-      var li = document.createElement("li");
-      li.className = "roster-row";
-      var a = document.createElement("a");
-      var href = safeURL(m.html_url) || ("https://github.com/" + m.login);
-      a.href = href;
-      a.rel = "noopener";
-      var sig = document.createElement("span");
-      sig.className = "roster-sigil";
-      sig.setAttribute("aria-hidden", "true");
-      sig.textContent = "◈";
-      var name = document.createElement("span");
-      name.className = "roster-name";
-      name.textContent = "@" + m.login;
-      var note = document.createElement("span");
-      note.className = "roster-note";
-      note.textContent = "public member — " + href.replace("https://", "");
-      var arrow = document.createElement("span");
-      arrow.setAttribute("aria-hidden", "true");
-      arrow.textContent = " ↗";
-      note.appendChild(arrow);
-      a.appendChild(sig);
-      a.appendChild(name);
-      a.appendChild(note);
-      li.appendChild(a);
-      ul.appendChild(li);
-    });
-    var cap = document.getElementById("roster-caption");
-    if (cap) {
-      cap.textContent = list.length === 1
-        ? "One verified presence"
-        : list.length + " verified presences";
+  /* ── Members: fetching/rendering now lives in constellation.js.
+       This side only adopts its live record via the shared event. ── */
+  function bindMembers() {
+    if (window.__abyssMembers && window.__abyssMembers.length) {
+      state.members = window.__abyssMembers.slice();
     }
-  }
-
-  function loadMembers() {
-    fetchJSON(ORG_MEMBERS_URL).then(function (data) {
-      if (!Array.isArray(data) || !data.length) return; // keep truthful static markup
-      state.members = data;
-      renderMembers(data);
-    }).catch(function () {
-      state.members = FALLBACK_MEMBERS.slice(); // static markup already shows this
+    window.addEventListener("abyss:members", function (e) {
+      var list = e && e.detail && Array.isArray(e.detail.members) ? e.detail.members : [];
+      state.members = list.filter(function (m) { return m && m.login; });
     });
   }
 
@@ -759,6 +719,6 @@
   initRite();
   initHoard();
   loadArchives();
-  loadMembers();
+  bindMembers();
   initTerminal();
 })();
