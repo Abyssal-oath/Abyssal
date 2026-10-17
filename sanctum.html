@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>THE INNER SANCTUM — Abyssal Oath</title>
+  <meta name="description" content="The Inner Sanctum — the private chamber of the Abyssal Oath. Sworn members only.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#050505">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preload" href="assets/fonts/unifrakturmaguntia-n400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/cormorantgaramond-n400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/jetbrainsmono-n400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="sanctum.css">
+  <script src="sanctum.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#sanctum-main">Skip to the sanctum</a>
+  <p class="visually-hidden" aria-live="polite" id="sanctum-live"></p>
+  <div class="veil" aria-hidden="true"></div>
+
+  <main id="sanctum-main">
+
+    <!-- — boot state, replaced by JS — -->
+    <section class="gate" id="gate" aria-labelledby="gate-title">
+      <div class="gate-card">
+        <svg class="gate-sigil" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+          <g class="gate-sigil-spin" aria-hidden="true">
+            <circle cx="60" cy="60" r="54" fill="none" stroke="#E6E0D5" stroke-opacity=".2" stroke-width="1"/>
+            <circle cx="60" cy="60" r="44" fill="none" stroke="#E6E0D5" stroke-opacity=".12" stroke-width="3" stroke-dasharray="2 8"/>
+          </g>
+          <polygon points="60.0,28.0 71.6,68.9 40.9,47.0 74.9,59.0 40.5,59.0 71.9,47.0 42.6,68.9" fill="none" stroke="#D00000" stroke-opacity=".75" stroke-width="1.5"/>
+          <circle cx="60" cy="60" r="2" fill="#D00000"/>
+        </svg>
+        <p class="gate-kicker mono">the inner sanctum</p>
+        <h1 class="gate-title display" id="gate-title">Consulting the void<span class="ellipsis" aria-hidden="true">…</span></h1>
+        <p class="gate-text serif" id="gate-text">This chamber checks whether the order still holds.</p>
+        <noscript>
+          <p class="gate-text serif">JavaScript is required beyond this point — the sanctum verifies members through a live rite and cannot proceed without it.</p>
+        </noscript>
+        <div class="gate-actions" id="gate-actions"></div>
+        <dl class="gate-meta mono" id="gate-meta" aria-hidden="true">
+          <div><dt>org</dt><dd>abyssal-oath</dd></div>
+          <div><dt>r</dt><dd>sealed</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- — the chamber (members only) — -->
+    <section class="chamber" id="chamber" aria-label="The sanctum chamber" hidden>
+      <header class="chamber-top">
+        <a class="chamber-brand brand" href="/" aria-label="Abyssal Oath — back to the public threshold">
+          <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+            <circle cx="32" cy="32" r="29" fill="none" stroke="currentColor" stroke-width="2"/>
+            <polygon points="32.0,10.0 41.5,51.8 14.8,18.3 53.4,36.9 10.6,36.9 49.2,18.3 22.5,51.8" fill="none" stroke="currentColor" stroke-width="2"/>
+            <circle cx="32" cy="32" r="3" fill="currentColor"/>
+          </svg>
+          <span class="brand-word">Inner Sanctum</span>
+        </a>
+        <span class="chamber-beat mono" id="connection-state" aria-live="off">connecting</span>
+        <div class="chamber-identity" id="identity"></div>
+        <button class="btn btn-ghost btn-small" id="logout-btn" type="button">Leave</button>
+        <button class="chamber-panel-toggle" id="panel-people" type="button" aria-expanded="false" aria-controls="roster">Members</button>
+      </header>
+
+      <div class="chamber-body">
+        <nav class="rooms-nav" aria-label="Rooms">
+          <p class="rooms-label mono">rooms</p>
+          <ul class="rooms-list" id="rooms-list"></ul>
+        </nav>
+
+        <section class="chat" aria-label="Conversation">
+          <ol class="message-log" id="message-log" aria-live="polite" aria-relevant="additions"></ol>
+          <p class="log-empty serif" id="log-empty" hidden>The chamber is silent. Speak first.</p>
+          <form class="composer" id="composer" autocomplete="off">
+            <label class="visually-hidden" for="composer-input">Message to the chamber</label>
+            <input class="composer-input" id="composer-input" name="body" type="text" maxlength="1000"
+                   placeholder="Speak into the void" aria-describedby="composer-hint" required>
+            <button class="btn btn-primary composer-send" type="submit">Send</button>
+            <p class="composer-hint mono" id="composer-hint" aria-live="polite"></p>
+          </form>
+        </section>
+
+        <aside class="roster" id="roster" aria-label="Members of the order">
+          <p class="rooms-label mono">the order</p>
+          <ul class="roster-list" id="roster-list"></ul>
+        </aside>
+      </div>
+    </section>
+
+  </main>
+</body>
+</html>
