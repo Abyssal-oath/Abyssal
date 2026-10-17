@@ -1,0 +1,442 @@
+/* ══════════════════════════════════════════════════════════════
+   THE INNER SANCTUM — visual system
+   Shares the public site's tokens; obsidian dominates, crimson
+   is deliberate, nothing glows. member chamber, not a landing page.
+   ══════════════════════════════════════════════════════════════ */
+
+@font-face {
+  font-family: "UnifrakturMaguntia";
+  src: url("assets/fonts/unifrakturmaguntia-n400-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Cormorant Garamond";
+  src: url("assets/fonts/cormorantgaramond-n400-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Cormorant Garamond";
+  src: url("assets/fonts/cormorantgaramond-i400-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("assets/fonts/jetbrainsmono-n400-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --obsidian: #050505;
+  --abyss: #090909;
+  --char: #121212;
+  --blood: #8b0000;
+  --ritual: #d00000;
+  --bone: #e6e0d5;
+  --ash: #a39e93;
+  --ash-dim: #777777;
+  --line: rgba(230, 224, 213, 0.14);
+  --line-faint: rgba(230, 224, 213, 0.07);
+  --display: "UnifrakturMaguntia", "Cormorant Garamond", serif;
+  --serif: "Cormorant Garamond", Georgia, serif;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; }
+html, body { height: 100%; }
+html { background: var(--obsidian); }
+body {
+  background: var(--obsidian);
+  color: var(--bone);
+  font-family: var(--sans);
+  font-size: 1rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+}
+::selection { background: var(--blood); color: var(--bone); }
+img, svg { display: block; max-width: 100%; }
+a { color: inherit; }
+:focus { outline: none; }
+:focus-visible { outline: 2px solid var(--bone); outline-offset: 2px; }
+.mono { font-family: var(--mono); }
+.serif { font-family: var(--serif); }
+.display { font-family: var(--display); font-weight: 400; }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.skip {
+  position: fixed;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 3000;
+  background: var(--bone);
+  color: #050505;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  padding: 0.6rem 1rem;
+  transform: translateY(-300%);
+  transition: transform 0.2s ease;
+}
+.skip:focus-visible { transform: translateY(0); }
+.veil {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(1200px 700px at 50% -10%, rgba(139, 0, 0, 0.07), transparent 60%),
+    var(--obsidian);
+}
+
+/* — buttons (same grammar as the public site) — */
+.btn {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-decoration: none;
+  padding: 0.85rem 1.6rem;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+}
+.btn-primary { background: var(--bone); color: #050505; }
+.btn-primary:hover { background: var(--blood); color: var(--bone); }
+.btn-ghost { border-color: rgba(230, 224, 213, 0.35); color: var(--bone); background: transparent; }
+.btn-ghost:hover { border-color: var(--ritual); }
+.btn:active { transform: translateY(1px) scale(0.99); }
+.btn-small { padding: 0.45rem 0.9rem; font-size: 0.72rem; }
+
+/* ═══ gate states ═══ */
+.gate {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(1.5rem, 5vh, 4rem) var(--pad, 2rem);
+}
+.gate-card {
+  width: min(560px, 100%);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.1rem;
+  padding: clamp(2rem, 6vh, 3.5rem) clamp(1.25rem, 4vw, 2.5rem);
+  border: 1px solid var(--line-faint);
+  background: var(--abyss);
+}
+.gate-sigil { width: 92px; }
+.gate-sigil-spin { transform-origin: 60px 60px; animation: sigil-turn 24s linear infinite; }
+@keyframes sigil-turn { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .gate-sigil-spin { animation: none; }
+}
+.gate-kicker {
+  font-size: 0.7rem;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--ash-dim);
+}
+.gate-title {
+  font-size: clamp(1.7rem, 5vw, 2.6rem);
+  line-height: 1.15;
+  color: var(--bone);
+}
+.gate-text {
+  font-size: clamp(1.02rem, 2.2vw, 1.2rem);
+  line-height: 1.55;
+  color: var(--ash);
+  max-width: 44ch;
+}
+.gate-text code, .gate-meta dd, .gate-meta dt { font-family: var(--mono); }
+.gate-text code { font-size: 0.82em; color: var(--bone); }
+.gate-actions { display: flex; flex-wrap: wrap; gap: 0.8rem; justify-content: center; }
+.gate-meta {
+  display: flex;
+  gap: 1.6rem;
+  margin-top: 0.4rem;
+}
+.gate-meta > div { display: flex; gap: 0.6rem; }
+.gate-meta dt {
+  font-size: 0.62rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ash-dim);
+}
+.gate-meta dd {
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  color: var(--ash);
+  margin: 0;
+}
+.gate-checks {
+  width: 100%;
+  text-align: left;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  color: var(--ash);
+  border-top: 1px solid var(--line-faint);
+  padding-top: 0.9rem;
+  display: grid;
+  gap: 0.35rem;
+}
+.gate-checks li { list-style: none; display: flex; gap: 0.7rem; }
+.gate-checks li::before { content: "◈"; color: var(--blood); }
+.ellipsis { display: inline-block; overflow: hidden; vertical-align: bottom; }
+
+/* ═══ chamber ═══ */
+.chamber {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100svh;
+}
+.chamber-top {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.7rem clamp(1rem, 3vw, 2rem);
+  border-bottom: 1px solid var(--line);
+  background: var(--abyss);
+}
+.chamber-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  text-decoration: none;
+}
+.chamber-brand .brand-mark { width: 22px; color: var(--bone); }
+.chamber-brand .brand-word { font-family: var(--display); font-size: 1.05rem; letter-spacing: 0.04em; }
+.chamber-beat {
+  font-size: 0.66rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--ash-dim);
+}
+.chamber-beat[data-state="live"] { color: var(--ash); }
+.chamber-beat[data-state="live"]::before {
+  content: "●";
+  color: var(--ritual);
+  margin-right: 0.5em;
+}
+.chamber-beat[data-state="wake"]::before {
+  content: "◐";
+  color: var(--ash-dim);
+  margin-right: 0.5em;
+}
+.chamber-beat[data-state="down"] { color: var(--blood); }
+.chamber-beat[data-state="down"]::before {
+  content: "○";
+  margin-right: 0.5em;
+}
+.chamber-identity { display: flex; align-items: center; gap: 0.55rem; margin-left: auto; font-size: 0.8rem; color: var(--ash); }
+.chamber-identity .avatar { width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--line); }
+.chamber-panel-toggle { display: none; }
+
+.chamber-body {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr) 240px;
+  min-height: 0;
+}
+
+/* rooms rail */
+.rooms-nav {
+  border-right: 1px solid var(--line-faint);
+  background: var(--abyss);
+  padding: 1rem 0;
+  overflow-y: auto;
+}
+.rooms-label {
+  font-size: 0.62rem;
+  letter-spacing: 0.3em;
+  color: var(--ash-dim);
+  padding: 0 1.25rem 0.6rem;
+}
+.rooms-list { list-style: none; display: grid; gap: 2px; }
+.rooms-list button {
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: 0;
+  color: var(--ash);
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  padding: 0.55rem 1.25rem;
+  cursor: pointer;
+  border-left: 2px solid transparent;
+  transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+.rooms-list button:hover { color: var(--bone); background: var(--char); }
+.rooms-list button[aria-current="true"] {
+  color: var(--bone);
+  border-left-color: var(--ritual);
+  background: var(--char);
+}
+
+/* chat column */
+.chat {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--obsidian);
+}
+.message-log {
+  flex: 1;
+  overflow-y: auto;
+  list-style: none;
+  padding: 1.4rem clamp(1rem, 3.5vw, 2.4rem) 0.8rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  scroll-padding-bottom: 1rem;
+}
+.message { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.7rem; animation: msg-in 0.25s ease; }
+@keyframes msg-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .message { animation: none; }
+}
+.message .avatar { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line); margin-top: 2px; }
+.message-head { display: flex; align-items: baseline; gap: 0.7rem; flex-wrap: wrap; }
+.message-login { font-family: var(--mono); font-size: 0.78rem; letter-spacing: 0.1em; color: var(--bone); }
+.message-time { font-family: var(--mono); font-size: 0.62rem; color: var(--ash-dim); }
+.message-body { font-size: 0.95rem; color: var(--ash); overflow-wrap: break-word; white-space: pre-wrap; }
+
+.log-empty {
+  padding: 1.5rem clamp(1rem, 3.5vw, 2.4rem);
+  font-style: italic;
+  color: var(--ash-dim);
+}
+
+.composer {
+  border-top: 1px solid var(--line);
+  background: var(--abyss);
+  padding: 0.8rem clamp(1rem, 3.5vw, 2.4rem) 0.9rem;
+  display: flex;
+  gap: 0.7rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.composer-input {
+  flex: 1;
+  min-width: 0;
+  background: var(--char);
+  border: 1px solid var(--line);
+  color: var(--bone);
+  font-family: var(--serif);
+  font-size: 1rem;
+  padding: 0.65rem 0.9rem;
+  transition: border-color 0.2s ease;
+}
+.composer-input::placeholder { color: var(--ash-dim); font-style: italic; }
+.composer-input:focus-visible { border-color: var(--ash); outline: none; }
+.composer-send { padding: 0.65rem 1.3rem; }
+.composer-hint {
+  width: 100%;
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ash-dim);
+  min-height: 1em;
+}
+.composer.is-rejecting .composer-input {
+  border-color: var(--ritual);
+}
+
+/* roster */
+.roster {
+  border-left: 1px solid var(--line-faint);
+  background: var(--abyss);
+  padding: 1rem 0;
+  overflow-y: auto;
+}
+.roster-list { list-style: none; display: grid; gap: 0.15rem; }
+.roster-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.35rem 1.25rem;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  color: var(--ash);
+}
+.roster-list .presence-dot { width: 7px; height: 7px; border-radius: 50%; border: 1px solid var(--ash-dim); flex: none; }
+.roster-list li.is-active { color: var(--bone); }
+.roster-list li.is-active .presence-dot { background: var(--ritual); border-color: var(--ritual); }
+.roster-list .roster-note {
+  font-size: 0.66rem;
+  color: var(--ash-dim);
+  padding: 0.5rem 1.25rem;
+  letter-spacing: 0.06em;
+}
+
+/* ═══ narrow chambers: fold the rail and roster into toggles ═══ */
+@media (max-width: 900px) {
+  .chamber-body { grid-template-columns: minmax(0, 1fr); }
+  .rooms-nav, .roster {
+    position: fixed;
+    bottom: 0;
+    z-index: 40;
+    width: min(78vw, 320px);
+    top: auto;
+    max-height: 55vh;
+    transform: translateY(101%);
+    transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 0 0 0 1px var(--line-faint);
+  }
+  .rooms-nav { left: 0; }
+  .roster { right: 0; }
+  .chamber-body[data-panel="rooms"] .rooms-nav,
+  .chamber-body[data-panel="roster"] .roster { transform: none; }
+  .chamber-panel-toggle {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    background: none;
+    color: var(--ash);
+    border: 1px solid var(--line);
+    padding: 0.45rem 0.9rem;
+    cursor: pointer;
+  }
+  .chamber-panel-toggle:hover { color: var(--bone); border-color: var(--ritual); }
+  .chamber-identity span { display: none; }
+  .chamber-beat { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rooms-nav, .roster { transition: none; }
+}
