@@ -543,8 +543,8 @@ function makeStream(deps) {
         if (closed) return false;
         try { res.write(str); return true; } catch (e) { cleanup(); return false; }
       }
-      function sendNamed(evt, data) {
-        write("event: " + evt + "\ndata: " + JSON.stringify(data) + "\n\n");
+      function sendNamed(evt, data, id) {
+        write((id != null ? "id: " + id + "\n" : "") + "event: " + evt + "\ndata: " + JSON.stringify(data) + "\n\n");
       }
       function cleanup() {
         if (closed) return;
@@ -570,7 +570,7 @@ function makeStream(deps) {
             page.rows.forEach(function (m) {
               var mid = Number(m.id);
               if (mid > (lastId != null ? lastId : 0)) {
-                sendNamed("message", val.publicMessage(m));
+                sendNamed("message", val.publicMessage(m), mid);
                 lastId = mid;
               }
             });
