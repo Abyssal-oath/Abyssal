@@ -165,6 +165,48 @@
         <span class="section-label">The Order — who keeps the seal</span>
       </div>
       <h2 class="visually-hidden" id="order-title">The Order</h2>
+
+      <div class="constellation" id="constellation">
+        <p class="const-title">The Order, drawn in the void</p>
+        <div class="const-stage" id="const-stage">
+          <svg class="const-orbits" id="const-orbits" aria-hidden="true" focusable="false"></svg>
+          <div class="const-core" id="const-core" aria-hidden="true">
+            <svg class="const-core-sigil" viewBox="0 0 120 120" focusable="false">
+              <circle class="const-core-halo" cx="60" cy="60" r="56" fill="none"/>
+              <g transform="scale(1.875)">
+                <circle cx="32" cy="32" r="29" fill="none" stroke="currentColor" stroke-width="1.2" vector-effect="non-scaling-stroke"/>
+                <polygon points="32.0,10.0 41.5,51.8 14.8,18.3 53.4,36.9 10.6,36.9 49.2,18.3 22.5,51.8" fill="none" stroke="currentColor" stroke-width="1.2" vector-effect="non-scaling-stroke"/>
+                <circle cx="32" cy="32" r="2.6" fill="#D00000" stroke="none"/>
+              </g>
+              <circle cx="60" cy="60" r="42" fill="none" stroke="currentColor" stroke-opacity=".28" stroke-width="1" stroke-dasharray="2 7"/>
+            </svg>
+          </div>
+          <span class="const-mote" aria-hidden="true" style="--mx:12%;--my:78%;--md:9s;--mdl:-3s"></span>
+          <span class="const-mote" aria-hidden="true" style="--mx:88%;--my:18%;--md:11s;--mdl:-7s"></span>
+          <span class="const-mote" aria-hidden="true" style="--mx:22%;--my:22%;--md:13s;--mdl:-1s"></span>
+          <span class="const-mote" aria-hidden="true" style="--mx:74%;--my:82%;--md:8s;--mdl:-5s"></span>
+          <span class="const-mote" aria-hidden="true" style="--mx:8%;--my:40%;--md:12s;--mdl:-9s"></span>
+          <span class="const-mote" aria-hidden="true" style="--mx:93%;--my:55%;--md:10s;--mdl:-2s"></span>
+          <span class="const-mote" aria-hidden="true" style="--mx:35%;--my:8%;--md:14s;--mdl:-6s"></span>
+          <span class="const-mote" aria-hidden="true" style="--mx:60%;--my:92%;--md:9s;--mdl:-4s"></span>
+          <div class="const-nodes" id="const-nodes"></div>
+          <div class="const-tip" id="const-tip" role="presentation" hidden>
+            <span class="const-tip-name"></span>
+            <span class="const-tip-sub">public member</span>
+          </div>
+        </div>
+        <div class="const-bar">
+          <p class="const-status" id="const-status" role="status">consulting the public record…</p>
+          <div class="const-tools">
+            <label class="visually-hidden" for="const-search">Filter members by username</label>
+            <input class="const-search" id="const-search" type="search" placeholder="filter the order…" autocomplete="off" spellcheck="false">
+            <span class="const-count" id="const-count"></span>
+            <button class="const-refresh" id="const-refresh" type="button">read the record again</button>
+          </div>
+        </div>
+        <noscript><p class="const-noscript">The constellation needs JavaScript to read the live record; the roster below shows the last verified truth.</p></noscript>
+      </div>
+
       <div class="order-grid">
         <div class="order-tenet">
           <p>A collective of builders and experimenters, bound by one rule: the work must be real. No fabricated ranks, no invented legions — only verified presences, named exactly as the public record names them.</p>
@@ -309,6 +351,7 @@
   </div>
 
   <script type="module" src="gl/boot.js"></script>
+  <script src="constellation.js" defer></script>
   <script src="app.js" defer></script>
   <script src="cursor.js" defer></script>
   <script src="audio.js" defer></script>
