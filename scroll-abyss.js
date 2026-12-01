@@ -191,24 +191,6 @@
 		drawSigil(cx, cy, 250, -p * 1.4, 0.13);
 	}
 
-	function drawTerminal(cx, cy, p, time) {
-		var w = Math.min(width * 0.64, 760);
-		var h = Math.min(height * 0.54, 400);
-		ctx.fillStyle = "rgba(2, 2, 2, 0.76)";
-		ctx.fillRect(cx - w / 2, cy - h / 2, w, h);
-		ctx.strokeStyle = "rgba(208, 0, 0, 0.62)";
-		ctx.lineWidth = 2;
-		ctx.strokeRect(cx - w / 2, cy - h / 2, w, h);
-		ctx.font = "13px JetBrains Mono, monospace";
-		ctx.fillStyle = "rgba(230, 224, 213, 0.74)";
-		for (var i = 0; i < 10; i += 1) {
-			var text = ["abyssal oath terminal // v0.1", "> listening for a word", "> void", "> oath", "> null", "> entropy", "> the seal is listening…", "", "[ access denied ]", "_" ][i];
-			ctx.fillText(text, cx - w / 2 + 28, cy - h / 2 + 35 + i * 28);
-		}
-		ctx.fillStyle = "rgba(208, 0, 0, 0.8)";
-		ctx.fillRect(cx - w / 2 + 28, cy + h / 2 - 34, 8 + Math.floor((Math.sin(time * 0.006) + 1) * 3), 2);
-	}
-
 	function drawParticles(p, time) {
 		particles.forEach(function (particle) {
 			var z = (particle.z + p * particle.speed * 2.2 + time * 0.00003 * particle.speed) % 1;
@@ -250,8 +232,7 @@
 		}
 		if (p >= 0.14 && p < 0.48) drawTunnel(cx, cy, p, time);
 		if (p >= 0.30 && p < 0.68) drawArchiveRings(cx, cy, p, time);
-		if (p >= 0.48 && p < 0.84) drawConstellation(cx, cy, p, time);
-		if (p >= 0.68) drawTerminal(cx, cy, p, time);
+		if (p >= 0.48) drawConstellation(cx, cy, p, time);
 		drawParticles(p, time);
 	}
 
