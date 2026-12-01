@@ -1,0 +1,59 @@
+/* Abyssal Oath — scroll background integration */
+
+html {
+	background: #050505;
+}
+
+body {
+	background: #050505;
+}
+
+#abyss-canvas {
+	position: fixed;
+	inset: 0;
+	z-index: 0;
+	display: block;
+	width: 100vw;
+	height: 100vh;
+	pointer-events: none;
+	opacity: 1;
+}
+
+.abyss-veil {
+	z-index: 1;
+	background: radial-gradient(
+		ellipse at 50% calc(42% + (var(--scroll-progress, 0) * 8%)),
+		transparent 35%,
+		rgba(0, 0, 0, 0.58) 100%
+	);
+}
+
+main,
+footer.exit {
+	position: relative;
+	z-index: 2;
+}
+
+/* Let the reactive atmosphere remain visible through the content sections. */
+.threshold,
+.oath,
+.archives,
+.order,
+.void,
+footer.exit {
+	background: transparent;
+}
+
+/* Keep hero copy legible over the portal without dimming the atmosphere. */
+.wordmark,
+.threshold-title,
+.threshold-statement,
+.section-standfirst {
+	text-shadow: 0 2px 24px rgba(0, 0, 0, 0.92), 0 0 2px rgba(0, 0, 0, 0.9);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	#abyss-canvas {
+		opacity: 0.72;
+	}
+}
