@@ -1,8 +1,8 @@
 /* ══════════════════════════════════════════════════════════════
    ABYSSAL AUDIO — procedural horror soundscape (Web Audio, no assets)
    Layers: drone · rumble · wind · core hum · whispers.
-   Ritual SFX + awakening score. Silent until explicitly enabled.
-   Mute is immediate; nothing audible without a user gesture. Ever.
+   Ritual SFX + awakening score. Starts on arrival where the browser
+   allows it, with a first-gesture fallback when autoplay is blocked.
    ══════════════════════════════════════════════════════════════ */
 (function () {
   "use strict";
@@ -10,7 +10,6 @@
   var STORE_KEY = "abyssal-sound-v1";
   var state = {
     enabled: false,
-    armed: false,
     volume: 0.7,
     zone: "cathedral",
     coreOpen: 0,
@@ -25,7 +24,7 @@
   var timers = [];
   var noiseBuf = null;
 
-  /* ── persistence: volume always restored; sound never starts audible ── */
+  /* ── persistence: volume always restored ── */
   function loadPref() {
     try {
       var raw = window.localStorage ? window.localStorage.getItem(STORE_KEY) : null;
@@ -33,7 +32,6 @@
       if (p && typeof p.volume === "number") {
         state.volume = Math.min(1, Math.max(0, p.volume));
       }
-      if (p && p.enabled === true) state.armed = true;
     } catch (e) { /* private mode: defaults stand */ }
   }
   function savePref() {
@@ -429,72 +427,59 @@
   }
 
   /* ── power ── */
-  function enable(fromGesture) {
-    if (state.enabled) return true;
-    if (!fromGesture) return false;
-    if (!ctx && !buildGraph()) return false;
-    state.enabled = true;
-    state.armed = false;
-    savePref();
-    paintUI();
-    ctx.resume();
+  var gestureArmed = false;
+  function resumeAmbient() {
+    if (!ctx || !state.enabled) return;
     rampMaster();
     applyZone();
     clearTimers();
     later(wander, 2500);
     later(whisper, 9000 + Math.random() * 9000);
+  }
+  function armGestureResume() {
+    if (gestureArmed || !ctx || !state.enabled || ctx.state === "running") return;
+    gestureArmed = true;
+    var resume = function () {
+      window.removeEventListener("pointerdown", resume);
+      window.removeEventListener("keydown", resume);
+      window.removeEventListener("touchstart", resume);
+      gestureArmed = false;
+      if (!ctx || !state.enabled) return;
+      var attempt = ctx.resume();
+      if (attempt && typeof attempt.then === "function") {
+        attempt.then(resumeAmbient).catch(function () { /* still blocked */ });
+      } else {
+        resumeAmbient();
+      }
+    };
+    window.addEventListener("pointerdown", resume, { passive: true });
+    window.addEventListener("keydown", resume);
+    window.addEventListener("touchstart", resume, { passive: true });
+  }
+  function enable() {
+    if (state.enabled && ctx && ctx.state === "running") return true;
+    if (!ctx && !buildGraph()) return false;
+    state.enabled = true;
+    savePref();
+    var attempt = null;
+    try { attempt = ctx.resume(); } catch (e) { attempt = null; }
+    if (attempt && typeof attempt.then === "function") {
+      attempt.then(function () {
+        if (state.enabled) resumeAmbient();
+      }).catch(armGestureResume);
+    }
+    if (ctx.state === "running") resumeAmbient();
+    else later(armGestureResume, 250);
     return true;
   }
   function disable() {
     state.enabled = false;
-    state.armed = false;
     savePref();
-    paintUI();
     clearTimers();
     if (ctx) {
       N.master.gain.setTargetAtTime(0, ctx.currentTime, 0.02);
       ctx.suspend();
     }
-  }
-
-  /* ── UI: toggle + slider, keyboard-native, screen-reader labeled ── */
-  var toggleBtn;
-  var stateLabel;
-  var slider;
-  function paintUI() {
-    if (!toggleBtn) return;
-    toggleBtn.setAttribute("aria-pressed", String(state.enabled));
-    if (stateLabel) stateLabel.textContent = state.enabled ? "ON" : "OFF";
-    toggleBtn.classList.toggle("is-live", state.enabled);
-  }
-  function initUI() {
-    toggleBtn = document.getElementById("sound-toggle");
-    stateLabel = document.getElementById("sound-state");
-    slider = document.getElementById("sound-volume");
-    if (!toggleBtn) return;
-    if (slider) {
-      slider.value = String(Math.round(state.volume * 100));
-      slider.addEventListener("input", function () {
-        state.volume = Math.min(1, Math.max(0, Number(slider.value) / 100));
-        rampMaster();
-        savePref();
-      });
-    }
-    toggleBtn.addEventListener("click", function () {
-      if (state.enabled) disable();
-      else enable(true);
-    });
-    // armed preference: resume on the next explicit gesture, never before
-    if (state.armed) {
-      var arm = function () {
-        window.removeEventListener("pointerdown", arm);
-        window.removeEventListener("keydown", arm);
-        if (state.armed) enable(true);
-      };
-      window.addEventListener("pointerdown", arm);
-      window.addEventListener("keydown", arm);
-    }
-    paintUI();
   }
 
   /* ── self-wiring: scenes, ritual, relics — no app.js edits required ── */
@@ -571,22 +556,21 @@
   }
 
   loadPref();
-  initUI();
   initWiring();
+  enable();
 
   window.__abyssAudio = {
     toggle: function () {
       if (state.enabled) { disable(); return false; }
-      return enable(true);
+      return enable();
     },
-    enable: function () { return enable(true); },
+    enable: function () { return enable(); },
     disable: disable,
     isEnabled: function () { return state.enabled; },
     sfx: sfx,
     setZone: function (z) { state.zone = z; applyZone(); },
     setVolume: function (v) {
       state.volume = Math.min(1, Math.max(0, v));
-      if (slider) slider.value = String(Math.round(state.volume * 100));
       rampMaster();
       savePref();
     }
