@@ -14,9 +14,7 @@
   <link rel="preload" href="assets/fonts/cormorantgaramond-n400-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/jetbrainsmono-n400-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
-  <script type="importmap">
-    { "imports": { "three": "./vendor/three.module.min.js" } }
-  </script>
+  <link rel="stylesheet" href="scroll-abyss.css">
 </head>
 <body>
   <canvas id="abyss-canvas" aria-hidden="true"></canvas>
@@ -351,10 +349,10 @@
     </div>
   </div>
 
-  <script type="module" src="gl/boot.js"></script>
   <script src="constellation.js" defer></script>
   <script src="app.js" defer></script>
   <script src="cursor.js" defer></script>
   <script src="audio.js" defer></script>
+  <script src="scroll-abyss.js"></script>
 </body>
 </html>
