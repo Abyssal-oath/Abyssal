@@ -6,6 +6,8 @@ A static showcase and identity site for the [Abyssal-oath](https://github.com/Ab
 GitHub organization — a forbidden digital cathedral built with hand-rolled HTML,
 CSS, and vanilla JavaScript. Zero dependencies, zero build step, zero invented data.
 
+![Abyssal Oath homepage](docs/homepage.webp)
+
 ## Run locally
 
 Any static server works. From this directory:
