@@ -8,6 +8,14 @@ CSS, and vanilla JavaScript. Zero dependencies, zero build step, zero invented d
 
 ![Abyssal Oath homepage](docs/homepage.webp)
 
+## 🎥 Demo
+
+Walkthrough of the Abyssal Oath showcase — the Threshold, the Oath, live Archives, the Order constellation, the interactive Void terminal and summoning rite, and the Exit.
+
+https://github.com/user-attachments/assets/17ab128b-7b0c-4b36-b481-adc1bbb17b17
+
+📁 [MP4](docs/demo-walkthrough.mp4) · [WebM](docs/demo-walkthrough.webm)
+
 ## Run locally
 
 Any static server works. From this directory:
